@@ -15,6 +15,7 @@ import {
 	userNotFoundError
 } from './api-error-response';
 import { removeSessionCookieResponse } from './removeSessionCookieResponse';
+import { maskSensitiveFieldsInRequestBody } from './validateRequestBody';
 
 /**
  * Renders an error view according to the error received.
@@ -78,10 +79,11 @@ export function viewErrorHandler(
 	console.error(err);
 
 	logger.error(`Unhandled error '${errorReference}'`, {
-		body: req.body,
+		body: maskSensitiveFieldsInRequestBody(req.body),
 		err,
 		errorReference,
-		...(res.locals.session ?? {})
+		// Only the user id: the session id works as a login token.
+		userId: res.locals.session?.userId
 	});
 
 	return res.status(unhandledExceptionError.httpStatus).render('error', {

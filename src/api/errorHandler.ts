@@ -21,6 +21,7 @@ import {
 	RequestValidationError,
 	SessionExpiredError
 } from '../app/error';
+import { maskSensitiveFieldsInRequestBody } from './validateRequestBody';
 
 /**
  * Request error handling middleware.
@@ -44,7 +45,7 @@ export default function requestErrorHander(
 			// If we want to log request validation debug information.
 			logger.debug(`Request validation error: ${err.message}`, {
 				path: req.path,
-				body: req.body,
+				body: maskSensitiveFieldsInRequestBody(req.body),
 				...(res.locals.requestMetadata ?? {})
 			});
 		}
@@ -96,7 +97,7 @@ export default function requestErrorHander(
 	console.error(err);
 
 	logger.error(`Unhandled error '${errorReference}'`, {
-		body: req.body,
+		body: maskSensitiveFieldsInRequestBody(req.body),
 		err,
 		errorReference,
 		...(res.locals.requestMetadata ?? {})

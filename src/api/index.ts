@@ -20,6 +20,7 @@ import { requestRateLimitedError } from './api-error-response';
 import { loggingConfig, serverConfig } from '../config';
 import { healthCheckController } from './healthCheck';
 import { enrichRequestDataController } from './enrichRequestDataController';
+import { maskSensitiveFieldsInRequestBody } from './validateRequestBody';
 
 export * as requestErrorHander from './errorHandler';
 
@@ -38,7 +39,7 @@ const rateLimiter = rateLimit({
 		if (loggingConfig.logRateLimiting) {
 			logger.debug(`Rate limit exceeded for IP: ${req.ip}`, {
 				path: req.path,
-				body: req.body,
+				body: maskSensitiveFieldsInRequestBody(req.body),
 				ip: req.ip
 			});
 		}

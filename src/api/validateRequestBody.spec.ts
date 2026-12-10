@@ -20,12 +20,32 @@ describe('Request Body Validation', () => {
 			});
 		});
 
+		it('should mask every password field in the request body', () => {
+			const body = {
+				username: 'test_user',
+				currentPassword: 'password123',
+				newPassword: 'password456',
+				confirmPassword: 'password456'
+			};
+
+			expect(maskSensitiveFieldsInRequestBody(body)).eql({
+				username: 'test_user',
+				currentPassword: '******',
+				newPassword: '******',
+				confirmPassword: '******'
+			});
+		});
+
 		it('should not mask the password field if it does not exist', () => {
 			const body = {
 				email: createRandomEmailAddress()
 			};
 
-			expect(maskSensitiveFieldsInRequestBody(body)).equals(body);
+			expect(maskSensitiveFieldsInRequestBody(body)).eql(body);
+		});
+
+		it('should return an undefined body unchanged', () => {
+			expect(maskSensitiveFieldsInRequestBody(undefined)).to.be.undefined;
 		});
 	});
 });

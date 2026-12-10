@@ -6,17 +6,26 @@ import { loggingConfig } from '../config';
 
 type RequestBody = Record<string, unknown>;
 
+/**
+ * Masks every field whose name contains 'password' (e.g. `newPassword`), so that
+ * request bodies can be logged safely.
+ * @param {RequestBody} [body] The request body. Express 5 leaves this undefined
+ * when the request has no body.
+ * @returns A copy of the body with sensitive fields masked.
+ */
 export function maskSensitiveFieldsInRequestBody(
-	body: RequestBody
-): RequestBody {
-	if (body.password) {
-		return {
-			...body,
-			password: '******'
-		};
+	body: RequestBody | undefined
+): RequestBody | undefined {
+	if (!body) {
+		return body;
 	}
 
-	return body;
+	return Object.fromEntries(
+		Object.entries(body).map(([key, value]) => [
+			key,
+			/password/i.test(key) ? '******' : value
+		])
+	);
 }
 
 function logRequestBody(req: Request, res: Response): void {
