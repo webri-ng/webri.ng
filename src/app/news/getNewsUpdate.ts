@@ -1,4 +1,5 @@
 import * as uuid from 'uuid';
+import { IsNull } from 'typeorm';
 import { appDataSource } from '../../infra/database';
 import { NewsUpdate, UUID } from '../../model';
 import { ApiReturnableError } from '../error';
@@ -10,7 +11,7 @@ import {
 /**
  * Gets an individual news update by its id field.
  * @param updateId The id of the news update to retrieve.
- * @returns The specified news update, or null if it does not exist.
+ * @returns The specified news update, or null if it doesn't exist.
  */
 export async function getNewsUpdate(
 	updateId: UUID
@@ -24,6 +25,7 @@ export async function getNewsUpdate(
 	}
 
 	return appDataSource.getRepository(NewsUpdate).findOneBy({
-		updateId
+		updateId,
+		dateDeleted: IsNull()
 	});
 }

@@ -30,6 +30,18 @@ describe('Get news update', function () {
 		expect(newsUpdate?.updateId).to.equal(testNewsUpdate.updateId);
 	});
 
+	it('should return null for a deleted news update', async function () {
+		const deletedNewsUpdate = new NewsUpdate(
+			'Deleted news update',
+			'Deleted news update content'
+		);
+		deletedNewsUpdate.dateDeleted = new Date();
+		await appDataSource.getRepository(NewsUpdate).save(deletedNewsUpdate);
+
+		const newsUpdate = await getNewsUpdate(deletedNewsUpdate.updateId!);
+		expect(newsUpdate).to.be.null;
+	});
+
 	it('should return null when the news update does not exist', async function () {
 		const newsUpdate = await getNewsUpdate(dummyUuid);
 		expect(newsUpdate).to.be.null;
