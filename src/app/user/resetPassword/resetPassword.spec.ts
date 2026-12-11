@@ -3,7 +3,9 @@ import { before, after, describe, it } from 'mocha';
 import { expect } from 'chai';
 import * as chai from 'chai';
 import * as chaiAsPromised from 'chai-as-promised';
+import { stub } from 'sinon';
 import { User } from '../../../model';
+import { validatePassword } from '../password';
 import { userService, testUtils } from '../..';
 import { ApiReturnableError } from '../../error';
 import { resetPassword } from '.';
@@ -55,8 +57,22 @@ describe('Reset user password', function () {
 		).to.be.true;
 		expect(testUser.lockedDueToFailedAuth).to.be.false;
 		expect(testUser.incorrectPasswordAttemptCount).to.equal(0);
+	});
 
-		//@TODO: Improve verification of reset temporary password.
+	it('should set the password to a securely generated temporary password', async function () {
+		const temporaryPassword = User.generateRandomPassword();
+		const generatorStub = stub(User, 'generateRandomPassword').returns(
+			temporaryPassword
+		);
+
+		try {
+			testUser = await resetPassword(testUser.email);
+		} finally {
+			generatorStub.restore();
+		}
+
+		expect(await validatePassword(temporaryPassword, testUser.passwordHash)).to
+			.be.true;
 	});
 
 	it('should correctly unlock a locked user account', async function () {

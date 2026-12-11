@@ -1,5 +1,5 @@
 import { getUser, GetUserSearchField } from '..';
-import { logger, testUtils } from '../..';
+import { logger } from '../..';
 import { userNotFoundError } from '../../../api/api-error-response';
 import { appDataSource } from '../../../infra/database';
 import { RequestMetadata, User } from '../../../model';
@@ -29,7 +29,7 @@ export async function resetPassword(
 		throw ApiReturnableError.fromApiErrorResponseDetails(userNotFoundError);
 	}
 
-	const temporaryPassword = testUtils.createRandomPassword();
+	const temporaryPassword = User.generateRandomPassword();
 
 	// Hash the temporary password, and store in the user entity.
 	user.passwordHash = await hashPassword(temporaryPassword);
