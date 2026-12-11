@@ -143,7 +143,7 @@ export class User {
 	 * @returns The newly generated password string.
 	 */
 	public static generateRandomPassword(): string {
-		return randomBytes(24).toString('base64url');
+		return randomBytes(16).toString('hex');
 	}
 
 	/**

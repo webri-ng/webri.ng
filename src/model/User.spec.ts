@@ -19,6 +19,8 @@ describe('User Entity', function () {
 
 		expect(tempPassword).to.not.be.null;
 		expect(tempPassword).to.be.a('String');
+		// Letters and digits only, so double-clicking selects the whole password.
+		expect(tempPassword).to.match(/^[0-9a-f]{32}$/);
 	});
 
 	describe('Password expiry date', function () {
