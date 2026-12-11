@@ -50,7 +50,7 @@ describe('Registration HTML Form', function () {
 	});
 
 	it('should reject a registration with an invalid request', function (done) {
-		const newPassword = testUtils.createRandomPassword();
+		const newPassword = User.generateRandomPassword();
 
 		chai
 			.request(app)
@@ -97,7 +97,7 @@ describe('Registration HTML Form', function () {
 	});
 
 	it('should reject a registration with an email that is already used', function (done) {
-		const newPassword = testUtils.createRandomPassword();
+		const newPassword = User.generateRandomPassword();
 
 		chai
 			.request(app)
@@ -120,7 +120,7 @@ describe('Registration HTML Form', function () {
 	});
 
 	it('should reject a registration with a username that is already used', function (done) {
-		const newPassword = testUtils.createRandomPassword();
+		const newPassword = User.generateRandomPassword();
 
 		chai
 			.request(app)
@@ -193,7 +193,7 @@ describe('Registration HTML Form', function () {
 	});
 
 	it('should throw an exception when passed an invalid username that is too short', function (done) {
-		const newPassword = testUtils.createRandomPassword();
+		const newPassword = User.generateRandomPassword();
 
 		const shortUsername = Array(userConfig.usernameRequirements.minLength - 1)
 			.fill('n')
@@ -220,7 +220,7 @@ describe('Registration HTML Form', function () {
 	});
 
 	it('should throw an exception when passed an invalid username that is too long', function (done) {
-		const newPassword = testUtils.createRandomPassword();
+		const newPassword = User.generateRandomPassword();
 
 		const longUsername = Array(userConfig.usernameRequirements.maxLength + 1)
 			.fill('n')
@@ -247,7 +247,7 @@ describe('Registration HTML Form', function () {
 	});
 
 	it('should register a new user', function (done) {
-		const newPassword = testUtils.createRandomPassword();
+		const newPassword = User.generateRandomPassword();
 
 		newRegisteredUserEmail = testUtils.createRandomEmailAddress();
 

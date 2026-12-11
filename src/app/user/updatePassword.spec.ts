@@ -24,7 +24,7 @@ describe('Update user password', function () {
 	this.timeout(testUtils.defaultTestTimeout);
 
 	let testUser: User;
-	const newPassword = testUtils.createRandomPassword();
+	const newPassword = User.generateRandomPassword();
 
 	before(async function beforeTesting() {
 		testUser = await testUtils.insertTestUser();

@@ -28,7 +28,7 @@ describe('Update User Password HTML Form', function () {
 	let testExistingUser: User;
 	let testUserSession: Session;
 
-	const newPassword = testUtils.createRandomPassword();
+	const newPassword = User.generateRandomPassword();
 
 	before(async function beforeTesting() {
 		testUser = await testUtils.insertTestUser();

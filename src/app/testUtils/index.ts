@@ -40,7 +40,6 @@ export const testPasswordHash =
 	'$2b$10$WZ85caRdLwlVekySsa/Xdu5lMI7xpywvpb7xcHxE.fv3wwYUYaUoy';
 
 export * from './createRandomEmailAddress';
-export * from './createRandomPassword';
 export * from './createRandomSiteUrl';
 export * from './createRandomTagName';
 export * from './createRandomUsername';
