@@ -2,11 +2,12 @@ ul.webring-list
 	each webring in webrings
 		li
 			h3: a(href='/webring/' + encodeURIComponent(webring.url)) #{webring.name}
-			p.description
-				if webring.description.length > 100
-					| #{webring.description.substring(0, 100)}...
-				else
-					| #{webring.description}
+			if webring.description
+				p.description
+					if webring.description.length > 100
+						| #{webring.description.substring(0, 100)}...
+					else
+						| #{webring.description}
 
 if totalPages > 1
 	nav.webring-list-navigation(aria-label='Page navigation')
