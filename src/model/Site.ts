@@ -138,9 +138,20 @@ export class Site {
 	 * that the provided URL is invalid.
 	 */
 	public static validateUrl(url: string): void {
-		if (!url) {
+		if (!url || !Site.isUrlProtocolAllowed(url)) {
 			throw ApiReturnableError.fromApiErrorResponseDetails(invalidSiteUrlError);
 		}
+	}
+
+	/**
+	 * Checks whether a site URL uses an allowed protocol: HTTP(S), Gemini, or Gopher.
+	 * Other protocols, such as 'javascript:', which could run code, or launch local
+	 * applications, when the link is clicked are excluded.
+	 * @param {string} url - The site URL to check.
+	 * @returns Whether the URL's protocol is allowed.
+	 */
+	private static isUrlProtocolAllowed(url: string): boolean {
+		return /^(https?|gemini|gopher):\/\//i.test(url);
 	}
 
 	/**

@@ -48,6 +48,30 @@ describe('Site Entity', function () {
 				.to.throw(ApiReturnableError)
 				.and.haveOwnProperty('code', invalidSiteUrlError.code);
 		});
+
+		it('should throw an exception if the URL uses a protocol that is not allowed', function () {
+			for (const url of [
+				'javascript://example.org',
+				'file:///etc/passwd',
+				'ftp://www.example.org'
+			]) {
+				expect(() => Site.validateUrl(url))
+					.to.throw(ApiReturnableError)
+					.and.haveOwnProperty('code', invalidSiteUrlError.code);
+			}
+		});
+
+		it('should accept http, https, gemini, gopher, and onion URLs', function () {
+			for (const url of [
+				'http://www.example.org',
+				'https://www.example.org',
+				'gemini://example.org',
+				'gopher://example.org',
+				'http://exampleonionaddress.onion'
+			]) {
+				expect(() => Site.validateUrl(url)).not.to.throw();
+			}
+		});
 	});
 
 	describe('Normalise site name', function () {

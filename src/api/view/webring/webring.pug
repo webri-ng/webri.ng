@@ -58,7 +58,7 @@ block content
 						span.name #{site.name}
 						a.url(href=site.url) #{site.url}
 						div.site-controls
-							button(onclick='getExampleMarkup(\'' + webring.name + '\',\'' + webring.url + '\',\'' + site.url + '\')') Get Example Markup
+							button(onclick='getExampleMarkup(' + JSON.stringify(webring.name) + ',' + JSON.stringify(webring.url) + ',' + JSON.stringify(site.url) + ')') Get Example Markup
 							if isUserModerator
 								if useHtmlForms
 									a.remove-site-link(
@@ -67,7 +67,7 @@ block content
 										data-site-url=site.url
 									) Remove
 								else
-									button(onclick='removeSite(\"' + webring.url + '\", \"' + site.url + '\")') Remove
+									button(onclick='removeSite(' + JSON.stringify(webring.url) + ', ' + JSON.stringify(site.url) + ')') Remove
 
 		else
 			if isUserModerator

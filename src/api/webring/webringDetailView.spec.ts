@@ -3,6 +3,7 @@ import { expect } from 'chai';
 import * as chai from 'chai';
 import chaiHttp = require('chai-http');
 import * as chaiAsPromised from 'chai-as-promised';
+import { JSDOM } from 'jsdom';
 import { Session, User, Webring } from '../../model';
 import { sessionService, testUtils, userService } from '../../app';
 import { app } from '../../index';
@@ -89,6 +90,26 @@ describe('Webring Detail View', function () {
 				expect(res.status).to.equal(200);
 				done();
 			});
+	});
+
+	it('should quote webring and site values safely in the example markup button', async function () {
+		const webring = await testUtils.insertTestWebring(testUser.userId!, {
+			name: `It's a "test" ring`
+		});
+		const site = await testUtils.insertTestSite(
+			webring.ringId!,
+			testUser.userId!
+		);
+
+		const res = await chai.request(app).get(`/webring/${webring.url}`).send();
+
+		const button = new JSDOM(res.text).window.document.querySelector(
+			'#webring-detail-site-list button'
+		);
+		expect(button?.getAttribute('onclick')).to.equal(
+			`getExampleMarkup(${JSON.stringify(webring.name)},` +
+				`${JSON.stringify(webring.url)},${JSON.stringify(site.url)})`
+		);
 	});
 
 	it('should unconditionally render a non-private webring', function (done) {
