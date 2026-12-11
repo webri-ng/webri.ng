@@ -69,13 +69,6 @@ export class Session {
 	}
 
 	/**
-	 * The number of seconds remaining in the session.
-	 */
-	public get secondsRemaining(): number {
-		return dayjs(this.expiryDate).diff(new Date(), 'seconds');
-	}
-
-	/**
 	 * Calculates whether a session has been invalidated, as of an arbitrary effective date.
 	 * @param {Date} [effectiveDate] The effective date of the session to calculate from.
 	 * Defaults to the current date.

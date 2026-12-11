@@ -38,12 +38,6 @@ describe('Session Entity', function () {
 		});
 	});
 
-	it('should return the number of seconds remaining in the session', function () {
-		const expiryDate = dayjs().add(1, 'week').toDate();
-		const session = new Session(dummyUuid, expiryDate);
-		expect(session.secondsRemaining).to.equal(604800);
-	});
-
 	describe('Validate session invalidation', function () {
 		// Set an arbitrary creation date.
 		// In future the functionality may change to validate the creation date when determining

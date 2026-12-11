@@ -154,6 +154,22 @@ describe('Login API', function () {
 			});
 	});
 
+	it('should set the session cookie to expire when the session expires', async function () {
+		const res = await chai.request(app).post('/user/login').send({
+			email: testUser.email,
+			password: testUtils.testPasswordText
+		});
+
+		const sessionCookie: string = res.header['set-cookie'][0];
+		const expires = /Expires=([^;]+)/.exec(sessionCookie)![1];
+
+		// A 'Max-Age' attribute would override 'Expires' in the browser.
+		expect(sessionCookie).not.to.include('Max-Age');
+		expect(
+			Math.abs(dayjs(expires).diff(Session.getDefaultExpiryDate(), 'second'))
+		).to.be.below(60);
+	});
+
 	it('should successfully authenticate an email in the incorrect case', function (done) {
 		chai
 			.request(app)
