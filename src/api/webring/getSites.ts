@@ -19,6 +19,19 @@ export async function getSitesController(
 
 	try {
 		const webring = await webringService.getWebringByUrlOrFail(webringUrl);
+		if (webring.private) {
+			const { isUserModerator, isUserOwner } =
+				await webringService.getUserPermissionsForWebring(
+					webring,
+					res.locals.user
+				);
+
+			if (!(isUserModerator || isUserOwner)) {
+				res.status(404).end();
+
+				return;
+			}
+		}
 
 		const webringSites = await webringService.getWebringSites(webring.ringId!);
 

@@ -4,8 +4,8 @@ import { expect } from 'chai';
 import * as chai from 'chai';
 import chaiHttp = require('chai-http');
 import * as chaiAsPromised from 'chai-as-promised';
-import { Site, User, Webring } from '../../model';
-import { testUtils, userService } from '../../app';
+import { Session, Site, User, Webring } from '../../model';
+import { sessionService, testUtils, userService } from '../../app';
 import { app } from '../../index';
 
 chai.use(chaiAsPromised);
@@ -22,11 +22,26 @@ describe('Get webring sites API', function () {
 	let testSite3: Site;
 	let testSite4: Site;
 	let testSite5: Site;
+	let testUserSession: Session;
+	let testOtherUser: User;
+	let testOtherUserSession: Session;
+	let testPrivateWebring: Webring;
 
 	before(async function beforeTesting() {
 		testUser = await testUtils.insertTestUser();
 		testWebring = await testUtils.insertTestWebring(testUser.userId!);
 		testEmptyWebring = await testUtils.insertTestWebring(testUser.userId!);
+
+		testUserSession = await sessionService.createSession(testUser);
+		testOtherUser = await testUtils.insertTestUser();
+		testOtherUserSession = await sessionService.createSession(testOtherUser);
+		testPrivateWebring = await testUtils.insertTestWebring(testUser.userId!, {
+			private: true
+		});
+		await testUtils.insertTestSite(
+			testPrivateWebring.ringId!,
+			testUser.userId!
+		);
 
 		testSite = await testUtils.insertTestSite(
 			testWebring.ringId!,
@@ -68,6 +83,37 @@ describe('Get webring sites API', function () {
 	after(async function afterTesting() {
 		// Cascades to user's webrings.
 		testUser = await userService.deleteUser(testUser.userId!);
+		testOtherUser = await userService.deleteUser(testOtherUser.userId!);
+	});
+
+	it('should return a 404 status for a private webring for an unauthenticated user', async function () {
+		const res = await chai
+			.request(app)
+			.get(`/webring/${testPrivateWebring.url}/sites`)
+			.send();
+
+		expect(res).to.have.status(404);
+	});
+
+	it('should return a 404 status for a private webring for an unauthorised user', async function () {
+		const res = await chai
+			.request(app)
+			.get(`/webring/${testPrivateWebring.url}/sites`)
+			.set('Cookie', `session=${testOtherUserSession.sessionId}`)
+			.send();
+
+		expect(res).to.have.status(404);
+	});
+
+	it("should return a private webring's sites for its owner", async function () {
+		const res = await chai
+			.request(app)
+			.get(`/webring/${testPrivateWebring.url}/sites`)
+			.set('Cookie', `session=${testUserSession.sessionId}`)
+			.send();
+
+		expect(res).to.have.status(200);
+		expect(res.body).to.have.length(1);
 	});
 
 	it('should return a 404 status when passed a nonexistent webring', function (done) {
