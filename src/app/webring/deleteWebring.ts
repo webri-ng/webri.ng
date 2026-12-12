@@ -1,8 +1,7 @@
 import { RequestMetadata, Site, UUID, Webring } from '../../model';
-import { EntityManager } from 'typeorm';
+import { EntityManager, IsNull } from 'typeorm';
 import { getWebringByIdOrFail } from './getWebring';
-import { getWebringSites } from './getWebringSites';
-import { logger, siteService } from '..';
+import { logger } from '..';
 import { appDataSource } from '../../infra/database';
 
 /**
@@ -32,32 +31,33 @@ export async function deleteWebring(
 		requestMetadata: RequestMetadata;
 	}>
 ): Promise<Webring> {
-	const webring = await getWebringByIdOrFail(webringId, {
-		transactionalEntityManager: options?.transactionalEntityManager
-	});
+	// Use the caller's transaction if there is one, so this commits or rolls back
+	// with it (as a savepoint). Otherwise, start a new transaction.
+	const manager = options?.transactionalEntityManager ?? appDataSource.manager;
 
-	const deletionDate: Date = options?.deletionDate ?? new Date();
-
-	// Delete all of this webring's sites.
-	const webringSites: Site[] = await getWebringSites(webringId);
-	for (const site of webringSites) {
-		await siteService.deleteSite(site.siteId!, {
-			transactionalEntityManager: options?.transactionalEntityManager
+	return manager.transaction(async (transactionalEntityManager) => {
+		const webring = await getWebringByIdOrFail(webringId, {
+			transactionalEntityManager
 		});
-	}
 
-	webring.dateDeleted = deletionDate;
-	webring.dateModified = new Date();
+		const deletionDate: Date = options?.deletionDate ?? new Date();
 
-	logger.info('Deleting webring', {
-		webringId: webring.ringId,
-		webringUrl: webring.url,
-		...(options?.requestMetadata ?? {})
+		// Delete all of this webring's sites.
+		await transactionalEntityManager.update(
+			Site,
+			{ parentWebringId: webringId, dateDeleted: IsNull() },
+			{ dateDeleted: deletionDate, dateModified: new Date() }
+		);
+
+		webring.dateDeleted = deletionDate;
+		webring.dateModified = new Date();
+
+		logger.info('Deleting webring', {
+			webringId: webring.ringId,
+			webringUrl: webring.url,
+			...(options?.requestMetadata ?? {})
+		});
+
+		return transactionalEntityManager.save(webring);
 	});
-
-	if (options?.transactionalEntityManager) {
-		return options.transactionalEntityManager.save(webring);
-	}
-
-	return appDataSource.getRepository(Webring).save(webring);
 }
