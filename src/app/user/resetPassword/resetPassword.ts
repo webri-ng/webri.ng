@@ -19,7 +19,10 @@ export async function resetPassword(
 		requestMetadata: RequestMetadata;
 	}>
 ): Promise<User> {
-	const user: User | null = await getUser(GetUserSearchField.Email, email);
+	const user: User | null = await getUser(
+		GetUserSearchField.Email,
+		User.normaliseEmailAddress(email)
+	);
 	if (!user) {
 		logger.debug('Received password reset request for nonexistent user', {
 			email,

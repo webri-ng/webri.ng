@@ -11,7 +11,7 @@ import { ApiReturnableError } from '../../error';
 import { resetPassword } from '.';
 import { appDataSource } from '../../../infra/database';
 import {
-	invalidIdentifierError,
+	invalidEmailAddressError,
 	userNotFoundError
 } from '../../../api/api-error-response';
 
@@ -30,10 +30,16 @@ describe('Reset user password', function () {
 		await userService.deleteUser(testUser.userId!);
 	});
 
-	it('should throw an exception when passed no userId', async function () {
+	it('should throw an exception when passed no email', async function () {
 		return expect(resetPassword(''))
 			.to.eventually.be.rejectedWith(ApiReturnableError)
-			.and.have.property('code', invalidIdentifierError.code);
+			.and.have.property('code', invalidEmailAddressError.code);
+	});
+
+	it('should find the user when the email has capitals and spaces', async function () {
+		const resetUser = await resetPassword(` ${testUser.email.toUpperCase()} `);
+
+		expect(resetUser.userId).to.equal(testUser.userId);
 	});
 
 	it('should throw an exception when passed a nonexistent userId', async function () {
