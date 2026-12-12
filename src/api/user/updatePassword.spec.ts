@@ -170,4 +170,40 @@ describe('Update user password API', function () {
 					});
 			});
 	});
+
+	it("should log out the user's other devices, but not the current one", async function () {
+		const user = await testUtils.insertTestUser();
+		const currentSession = await sessionService.createSession(user);
+		const otherSession = await sessionService.createSession(user);
+
+		try {
+			const res = await chai
+				.request(app)
+				.post('/user/update-password')
+				.set('Cookie', `session=${currentSession.sessionId}`)
+				.send({
+					currentPassword: testUtils.testPasswordText,
+					newPassword: newPassword
+				});
+			expect(res).to.have.status(200);
+
+			// The other device is sent to the home page with its cookie cleared.
+			const otherDevice = await chai
+				.request(app)
+				.get('/user')
+				.set('Cookie', `session=${otherSession.sessionId}`)
+				.redirects(0);
+			expect(otherDevice).to.have.status(302);
+			expect(otherDevice).to.have.header('location', '/');
+			expect(otherDevice.header['set-cookie'][0]).to.match(/^session=;/);
+
+			const currentDevice = await chai
+				.request(app)
+				.get('/user')
+				.set('Cookie', `session=${currentSession.sessionId}`);
+			expect(currentDevice).to.have.status(200);
+		} finally {
+			await userService.deleteUser(user.userId!);
+		}
+	});
 });

@@ -3,6 +3,7 @@ import { logger, createErrorReference } from '../app';
 import {
 	NoAuthenticationError,
 	SessionExpiredError,
+	InvalidSessionError,
 	ApiReturnableError,
 	AuthenticationFailedError,
 	RequestValidationError
@@ -60,7 +61,12 @@ export function viewErrorHandler(
 			});
 	}
 
-	if (err instanceof SessionExpiredError) {
+	// A session ended elsewhere, e.g. by a password change on another device, is
+	// treated the same as an expired one.
+	if (
+		err instanceof SessionExpiredError ||
+		err instanceof InvalidSessionError
+	) {
 		const { session } = res.locals;
 
 		return removeSessionCookieResponse(res, session).redirect('/');

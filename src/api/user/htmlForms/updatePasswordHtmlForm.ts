@@ -51,7 +51,8 @@ export async function updatePasswordHtmlFormController(
 			currentPassword,
 			newPassword,
 			{
-				requestMetadata: res.locals.requestMetadata
+				requestMetadata: res.locals.requestMetadata,
+				currentSessionId: res.locals.session.sessionId
 			}
 		);
 

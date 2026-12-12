@@ -1,6 +1,7 @@
 import { logger } from '..';
 import { invalidExistingPasswordError } from '../../api/api-error-response';
-import { RequestMetadata, User, UUID } from '../../model';
+import { IsNull, Not } from 'typeorm';
+import { RequestMetadata, Session, User, UUID } from '../../model';
 import { ApiReturnableError } from '../error';
 import { getUserByIdOrFail } from '.';
 import { hashPassword, validatePassword } from './password';
@@ -22,6 +23,11 @@ export async function updatePassword(
 	newPassword: string,
 	options?: Partial<{
 		requestMetadata: RequestMetadata;
+		/**
+		 * The session making this change. It stays logged in, while all of the
+		 * user's other sessions are ended. If not specified, all sessions are ended.
+		 */
+		currentSessionId: UUID;
 	}>
 ): Promise<User> {
 	const user = await getUserByIdOrFail(userId);
@@ -60,5 +66,21 @@ export async function updatePassword(
 		...(options?.requestMetadata ?? {})
 	});
 
-	return appDataSource.getRepository(User).save(user);
+	return appDataSource.transaction(async (transactionalEntityManager) => {
+		// End the user's other sessions, so that anyone else logged in as this user
+		// is logged out by the password change.
+		await transactionalEntityManager.update(
+			Session,
+			{
+				userId: user.userId,
+				dateEnded: IsNull(),
+				...(options?.currentSessionId
+					? { sessionId: Not(options.currentSessionId) }
+					: {})
+			},
+			{ dateEnded: new Date() }
+		);
+
+		return transactionalEntityManager.save(user);
+	});
 }

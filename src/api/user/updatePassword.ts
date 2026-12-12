@@ -31,7 +31,8 @@ export async function updatePasswordController(
 	const { currentPassword, newPassword } = req.body;
 
 	await userService.updatePassword(user.userId!, currentPassword, newPassword, {
-		requestMetadata: res.locals.requestMetadata
+		requestMetadata: res.locals.requestMetadata,
+		currentSessionId: res.locals.session.sessionId
 	});
 
 	res.end();
