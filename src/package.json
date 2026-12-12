@@ -8,7 +8,7 @@
 	},
 	"license": "GPL-3.0-or-later",
 	"engines": {
-		"node": "20.x"
+		"node": "22.x"
 	},
 	"contributors": [
 		"Anthony Richardson <ajxs@panoptic.online> (https://github.com/ajxs)"
@@ -68,8 +68,8 @@
 		"dayjs": "^1.11.10",
 		"express": "^5.2.1",
 		"express-rate-limit": "^7.3.0",
-		"jsdom": "^16.7.0",
-		"nodemailer": "^8.0.5",
+		"jsdom": "^29.1.1",
+		"nodemailer": "^10.6.6",
 		"pg": "^8.20.0",
 		"pug": "^3.0.2",
 		"reflect-metadata": "^0.2.2",
@@ -85,10 +85,9 @@
 		"@types/cookie-parser": "^1.4.7",
 		"@types/cors": "^2.8.12",
 		"@types/express": "^5.0.6",
-		"@types/jsdom": "^16.2.15",
+		"@types/jsdom": "^28.0.3",
 		"@types/mocha": "^10.0.10",
 		"@types/node": "^22.5.4",
-		"@types/nodemailer": "^8.0.0",
 		"@types/pug": "^2.0.6",
 		"@types/sinon": "^10.0.8",
 		"@typescript-eslint/eslint-plugin": "^5.57.1",

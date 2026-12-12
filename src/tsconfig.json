@@ -8,6 +8,9 @@
 		"emitDecoratorMetadata": true,
 		"experimentalDecorators": true,
 		"strict": true,
+		// nodemailer's bundled type files need `esModuleInterop`, which this
+		// project doesn't use, so type files in libraries aren't checked.
+		"skipLibCheck": true,
 		"typeRoots": [
 			"./typings",
 			"./node_modules/@types"
