@@ -1,31 +1,15 @@
-import { NextFunction, Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { webringService } from '../../app';
-import { ApiReturnableError } from '../../app/error';
-import { GetNewSiteMethod } from '../../app/webring';
-import { globalConfig } from '../../config';
-import {
-	siteNotFoundError,
-	webringHasNoSitesErrorMessage,
-	webringNotFoundError
-} from '../api-error-response';
+import { GetNewSiteMethod, GetWebringSearchField } from '../../app/webring';
 
-export const getNextSiteController = async (
-	req: Request,
-	res: Response,
-	next: NextFunction
-) => getNewSiteController(GetNewSiteMethod.Next, req, res, next);
+export const getNextSiteController = async (req: Request, res: Response) =>
+	getNewSiteController(GetNewSiteMethod.Next, req, res);
 
-export const getPreviousSiteController = async (
-	req: Request,
-	res: Response,
-	next: NextFunction
-) => getNewSiteController(GetNewSiteMethod.Previous, req, res, next);
+export const getPreviousSiteController = async (req: Request, res: Response) =>
+	getNewSiteController(GetNewSiteMethod.Previous, req, res);
 
-export const getRandomSiteController = async (
-	req: Request,
-	res: Response,
-	next: NextFunction
-) => getNewSiteController(GetNewSiteMethod.Random, req, res, next);
+export const getRandomSiteController = async (req: Request, res: Response) =>
+	getNewSiteController(GetNewSiteMethod.Random, req, res);
 
 /**
  * @note: Express automatically decodes URI components in the query parameters,
@@ -70,47 +54,35 @@ function getIndexFromRequest(req: Request): number | undefined {
  * Get next site controller.
  * @param {Request} req Express request body.
  * @param {Response} res Express Response.
- * @param {NextFunction} next Express next middleware handler.
  */
 async function getNewSiteController(
 	newSiteMethod: GetNewSiteMethod,
 	req: Request,
-	res: Response,
-	next: NextFunction
+	res: Response
 ): Promise<void> {
 	const { webringUrl } = req.params;
 
 	const currentIndex = getIndexFromRequest(req);
 	const referringUrl = getReferringUrlFromRequest(req);
 
-	try {
-		const webring = await webringService.getWebringByUrlOrFail(webringUrl);
-
-		const newSite = await webringService.getNewSite(
-			webring,
-			newSiteMethod,
-			currentIndex,
-			referringUrl
-		);
-		// If the new site cannot be retrieved, redirect to the home page.
-		if (!newSite) {
-			throw new ApiReturnableError(
-				webringHasNoSitesErrorMessage,
-				siteNotFoundError.code,
-				siteNotFoundError.httpStatus
-			);
-		}
-
-		return res.redirect(303, newSite.url);
-	} catch (err) {
-		if (
-			err instanceof ApiReturnableError &&
-			(err.code === webringNotFoundError.code ||
-				err.code === siteNotFoundError.code)
-		) {
-			return res.redirect(404, globalConfig.baseDomainUrl);
-		}
-
-		return next(err);
+	const webring = await webringService.getWebring(
+		GetWebringSearchField.Url,
+		webringUrl
+	);
+	if (!webring) {
+		return res.status(404).render('webring/notFound');
 	}
+
+	const newSite = await webringService.getNewSite(
+		webring,
+		newSiteMethod,
+		currentIndex,
+		referringUrl
+	);
+	// The new site can only be missing if the webring has no sites.
+	if (!newSite) {
+		return res.status(404).render('webring/noSites');
+	}
+
+	return res.redirect(303, newSite.url);
 }

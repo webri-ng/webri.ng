@@ -6,7 +6,6 @@ import chaiHttp = require('chai-http');
 import * as chaiAsPromised from 'chai-as-promised';
 import { Site, User, Webring } from '../../model';
 import { testUtils, userService } from '../../app';
-import { globalConfig } from '../../config';
 import { app } from '../../index';
 
 chai.use(chaiAsPromised);
@@ -103,7 +102,7 @@ describe('Get new site API', function () {
 		testUser = await userService.deleteUser(testUser.userId!);
 	});
 
-	it('should return a 404 status when passed a webring with no sites added', function (done) {
+	it('should show the no sites page when passed a webring with no sites added', function (done) {
 		chai
 			.request(app)
 			.get(`/webring/${testEmptyWebring?.url}/random`)
@@ -111,6 +110,8 @@ describe('Get new site API', function () {
 			.end(function (err, res) {
 				expect(err).to.be.null;
 				expect(res.status).to.equal(404);
+				expect(res.header.location).to.be.undefined;
+				expect(res.text).to.contain('This webring does not have any sites yet.');
 				done();
 			});
 	});
@@ -127,7 +128,7 @@ describe('Get new site API', function () {
 			});
 	});
 
-	it('should redirect to the base domain URL when passed a nonexistent webring url', function (done) {
+	it('should show the not found page when passed a nonexistent webring url', function (done) {
 		chai
 			.request(app)
 			.get('/webring/@@@@@/random')
@@ -135,7 +136,8 @@ describe('Get new site API', function () {
 			.end(function (err, res) {
 				expect(err).to.be.null;
 				expect(res.status).to.equal(404);
-				expect(res.header.location).to.equal(globalConfig.baseDomainUrl);
+				expect(res.header.location).to.be.undefined;
+				expect(res.text).to.contain('Webring not found!');
 				done();
 			});
 	});

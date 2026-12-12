@@ -371,8 +371,6 @@ export const tagNameAlreadyExistsErrorMessage =
 export const invalidTagNameErrorMessage = 'The provided tag name is invalid';
 export const invalidTagIdErrorMessage = 'The provided tag id is invalid';
 export const invalidSiteIdErrorMessage = 'The provided site id is invalid';
-export const webringHasNoSitesErrorMessage =
-	'The specified webring has no sites added';
 export const invalidNewsUpdateIdErrorMessage =
 	'The provided news update id is invalid';
 export const notAuthorisedErrorMessage =
